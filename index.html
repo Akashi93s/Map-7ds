@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Carte 7DS Origin</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+body { margin: 0; font-family: Arial; }
+
+#map { height: 100vh; }
+
+.menu {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(255,255,255,0.95);
+    padding: 12px;
+    border-radius: 12px;
+    z-index: 1000;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+button {
+    display: block;
+    margin: 5px 0;
+    padding: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #333;
+    color: white;
+}
+
+button.active {
+    background: #007aff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="menu">
+    <button onclick="toggleType('chest')" id="btn-chest" class="active">Coffres</button>
+    <button onclick="toggleType('fishing')" id="btn-fishing" class="active">Pêche</button>
+</div>
+
+<div id="map"></div>
+
+<script>
+var map = L.map('map').setView([35.0, 129.0], 5);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+}).addTo(map);
+
+var points = [
+    {name: "Coffre caché", type: "chest", lat: 35.1, lng: 129.1},
+    {name: "Spot de pêche", type: "fishing", lat: 35.2, lng: 129.2}
+];
+
+var markers = [];
+var activeTypes = {chest: true, fishing: true};
+
+// Ajouter points
+points.forEach(p => {
+    var marker = L.marker([p.lat, p.lng])
+        .bindPopup(p.name)
+        .addTo(map);
+
+    marker.type = p.type;
+    markers.push(marker);
+});
+
+// Filtres
+function toggleType(type) {
+    activeTypes[type] = !activeTypes[type];
+
+    document.getElementById("btn-" + type)
+        .classList.toggle("active");
+
+    markers.forEach(m => {
+        if (m.type === type) {
+            if (activeTypes[type]) {
+                map.addLayer(m);
+            } else {
+                map.removeLayer(m);
+            }
+        }
+    });
+}
+
+// Ajouter point en cliquant
+map.on('click', function(e) {
+    var name = prompt("Nom du point ?");
+    if (!name) return;
+
+    var marker = L.marker(e.latlng)
+        .bindPopup(name)
+        .addTo(map);
+
+    markers.push(marker);
+});
+</script>
+
+</body>
+</html>
